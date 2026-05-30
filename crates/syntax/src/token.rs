@@ -24,6 +24,10 @@ pub enum Token {
     LeftBrace,
     /// `}`
     RightBrace,
+    /// `,`,
+    Comma,
+    /// `:`,
+    Colon,
 }
 
 impl Token {

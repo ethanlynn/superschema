@@ -17,8 +17,16 @@ impl<'source> Lexer<'source> {
         }
     }
 
-    fn slice(self: &Self) -> &'source str {
-        return &self.source[self.span.start..self.span.end];
+    pub fn span(self: &Self) -> Span {
+        self.span
+    }
+
+    pub fn slice(self: &Self) -> &'source str {
+        &self.source[self.span.start..self.span.end]
+    }
+
+    pub fn token(&self) -> Token {
+        self.token
     }
 
     pub fn advance(self: &mut Self) {
@@ -69,6 +77,14 @@ impl<'source> Lexer<'source> {
                         self.span.end += 1;
                         break Token::RightBrace;
                     }
+                    b',' => {
+                        self.span.end += 1;
+                        break Token::Comma;
+                    }
+                    b':' => {
+                        self.span.end += 1;
+                        break Token::Colon;
+                    }
                     b'\0' => break Token::Eof,
                     _ => {
                         self.span.end += 1;
@@ -76,7 +92,10 @@ impl<'source> Lexer<'source> {
                     }
                 },
                 State::Whitespace => match peek {
-                    c if c.is_ascii_whitespace() => State::Whitespace,
+                    c if c.is_ascii_whitespace() => {
+                        self.span.end += 1;
+                        State::Whitespace
+                    }
                     _ => break Token::Whitespace,
                 },
                 State::Identifier => match peek {
@@ -148,6 +167,8 @@ mod tests {
         assert_token!("]", Token::RightBracket);
         assert_token!("{", Token::LeftBrace);
         assert_token!("}", Token::RightBrace);
+        assert_token!(",", Token::Comma);
+        assert_token!(":", Token::Colon);
     }
 
     #[test]
